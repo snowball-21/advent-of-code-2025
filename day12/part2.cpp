@@ -1,4 +1,4 @@
-// Placeholder stub for Day 12 Part 2 (unsolved)
+#include <stdio.h>
 int main() {
-    return 0;
+    printf("Thank You!");
 }
