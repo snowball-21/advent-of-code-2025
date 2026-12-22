@@ -1,34 +1,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-class FenwickTree {
-   private:
-    vector<vector<int>> bit;
-
-   public:
-    FenwickTree(int x, int y) : bit(vector<vector<int>>(x, vector<int>(y, 0))) {
-    }
-
-    void update(int x, int y) {
-        for (int i = x; i < bit.size(); i |= (i + 1)) {
-            for (int j = y; j < bit[0].size(); j |= (j + 1)) {
-                bit[i][j] += 1;
-            }
-        }
-    }
-
-    int pref_sum(int x, int y) {
-        if (x < 0 || y < 0) return 0;
-        int ans = 0;
-        for (int i = x; i >= 0; i = (i & (i + 1)) - 1) {
-            for (int j = y; j >= 0; j = (j & (j + 1)) - 1) {
-                ans += bit[i][j];
-            }
-        }
-        return ans;
-    }
-};
-
 int dx[] = {0, 0, 1, -1};
 int dy[] = {1, -1, 0, 0};
 
@@ -119,7 +91,6 @@ int32_t main() {
     q.push({0, 0});
     grid[0][0] = '.';
 
-
     while (!q.empty()) {
         auto [curx, cury] = q.front();
         q.pop();
@@ -139,14 +110,12 @@ int32_t main() {
 
     // for (auto s : grid) cout << s << endl;
 
-    // Now I make a 2d fenwick tree, using this
-    FenwickTree ft(x_index, y_index);
+    vector<vector<int>> pref_sum(x_index, vector<int>(y_index, 0));
+    // FenwickTree ft(x_index, y_index);
 
-    for (int i = 0; i < x_index; i++) {
-        for (int j = 0; j < y_index; j++) {
-            if (grid[i][j] != '.') {
-                ft.update(i, j);
-            }
+    for (int i = 1; i < x_index; i++) {
+        for (int j = 1; j < y_index; j++) {
+            pref_sum[i][j] = pref_sum[i - 1][j] + pref_sum[i][j - 1] - pref_sum[i - 1][j - 1] + (grid[i][j] != '.');
         }
     }
 
@@ -156,7 +125,7 @@ int32_t main() {
             auto [x1, y1] = coords[i];
             auto [x2, y2] = coords[j];
 
-            long long area = (abs(x1 - x2) + 1) * (abs(y1 - y2 )+ 1);
+            long long area = (abs(x1 - x2) + 1) * (abs(y1 - y2) + 1);
 
             x1 = compressed_x[x1];
             x2 = compressed_x[x2];
@@ -169,7 +138,7 @@ int32_t main() {
             x1--;
             y1--;
 
-            int good_blocks = ft.pref_sum(x2, y2) - ft.pref_sum(x1, y2) - ft.pref_sum(x2, y1) + ft.pref_sum(x1, y1);
+            int good_blocks = pref_sum[x2][y2] - pref_sum[x1][y2] - pref_sum[x2][y1] + pref_sum[x1][y1];
 
             if (good_blocks == (x2 - x1) * (y2 - y1)) {
                 ans = max(ans, area);

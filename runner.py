@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compile, execute, time, and verify per-day Advent of Code C++ solutions."""
+""" All inputs are for user #5993971"""
 
 import argparse
 import json
