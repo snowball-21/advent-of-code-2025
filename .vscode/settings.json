@@ -1,3 +1,6 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:system"
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "code-runner.executorMap": {
+        "cpp": "cd $dir && mkdir -p .bin && if grep -q 'ortools/' $fileName; then clang++ -std=c++20 -I/opt/homebrew/include -L/opt/homebrew/lib -Wl,-rpath,/opt/homebrew/lib $fileName -lortools -labsl_log_internal_message -labsl_log_internal_check_op -o .bin/$fileNameWithoutExt; else g++-16 -std=c++20 $fileName -o .bin/$fileNameWithoutExt; fi && $dir.bin/$fileNameWithoutExt"
+    }
 }

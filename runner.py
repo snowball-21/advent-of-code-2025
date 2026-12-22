@@ -48,11 +48,25 @@ def ensure_binary(src: Path, binary: Path, force_build: bool = False) -> tuple[b
     if not needs_build:
         return True, ""
     binary.parent.mkdir(parents=True, exist_ok=True)
-    proc = subprocess.run(
-        ["g++", "-std=c++17", "-O2", str(src), "-o", str(binary)],
-        capture_output=True,
-        text=True,
-    )
+    uses_ortools = "ortools/" in src.read_text(encoding="utf-8", errors="ignore")
+    if uses_ortools:
+        cmd = [
+            "clang++",
+            "-std=c++20",
+            "-O2",
+            "-I/opt/homebrew/include",
+            "-L/opt/homebrew/lib",
+            "-Wl,-rpath,/opt/homebrew/lib",
+            str(src),
+            "-lortools",
+            "-labsl_log_internal_message",
+            "-labsl_log_internal_check_op",
+            "-o",
+            str(binary),
+        ]
+    else:
+        cmd = ["g++", "-std=c++17", "-O2", str(src), "-o", str(binary)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         return False, proc.stderr.strip()
     return True, ""
