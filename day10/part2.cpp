@@ -4,7 +4,6 @@
 #include <cstdio>
 #include <iostream>
 #include <string>
-#include <utility>
 #include <vector>
 
 #ifndef OR_PROTO_DLL
@@ -16,97 +15,63 @@ using namespace std;
 using operations_research::MPSolver;
 using operations_research::MPVariable;
 
-// Extract all nonnegative integers from a string.
-vector<int> parse_numbers(const string& text) {
-    vector<int> numbers;
-    int value = 0;
-    bool found_digit = false;
-
-    for (char ch : text) {
-        if (ch >= '0' && ch <= '9') {
-            value = value * 10 + (ch - '0');
-            found_digit = true;
-        } else if (found_digit) {
-            numbers.push_back(value);
-            value = 0;
-            found_digit = false;
-        }
-    }
-
-    if (found_digit)
-        numbers.push_back(value);
-
-    return numbers;
-}
 
 int main() {
     freopen("input.txt", "r", stdin);
 
-    string line;
-    int64_t answer = 0;
+    string str;
+    long long answer = 0;
+    vector<int> joltages;
 
-    while (getline(cin, line)) {
-        if (line.empty())
-            continue;
+    while (getline(cin, str)) {
+        int target_number = 0;
+        int num_counters = 0;
+        int i = 1;
 
-        // Locate the indicator and joltage sections.
-        size_t indicator_start = line.find('[');
-        size_t indicator_end = line.find(']', indicator_start);
-        size_t joltage_start = line.find('{');
-        size_t joltage_end = line.find('}', joltage_start);
-
-        if (indicator_start == string::npos ||
-            indicator_end == string::npos ||
-            joltage_start == string::npos ||
-            joltage_end == string::npos) {
-            cerr << "Invalid line: " << line << '\n';
-            continue;
+        while (str[i] != ']') {
+            i++;
+            num_counters++;
         }
 
-        int num_counters =
-            static_cast<int>(indicator_end - indicator_start - 1);
+        joltages.assign(num_counters, 0);
 
-        // Parse target joltages.
-        string joltage_text = line.substr(
-            joltage_start + 1,
-            joltage_end - joltage_start - 1);
+        std::vector<std::vector<int>> buttons;
+        bool started = false;
+        std::string cur_button = "";
 
-        vector<int> joltages = parse_numbers(joltage_text);
-
-        if (joltages.size() != static_cast<size_t>(num_counters)) {
-            cerr << "Invalid joltage count: " << line << '\n';
-            continue;
-        }
-
-        // Parse button configurations.
-        vector<vector<int>> buttons;
-
-        size_t button_start = line.find('(', indicator_end);
-
-        while (button_start != string::npos &&
-               button_start < joltage_start) {
-            size_t button_end = line.find(')', button_start);
-
-            if (button_end == string::npos ||
-                button_end >= joltage_start) {
+        for (i += 1; i < str.length(); i++) {
+            if (str[i] == '{') {
                 break;
+            } else if (str[i] == '(') {
+                started = true;
+                buttons.push_back(std::vector<int>(num_counters, 0));
+            } else if (started) {
+                if (str[i] >= '0' && str[i] <= '9') {
+                    buttons[buttons.size() - 1][str[i] - '0']++;
+                } else if (str[i] == ')') {
+                    started = false;
+                }
             }
-
-            string button_text = line.substr(
-                button_start + 1,
-                button_end - button_start - 1);
-
-            vector<int> button(num_counters, 0);
-
-            for (int counter : parse_numbers(button_text)) {
-                if (counter >= 0 && counter < num_counters)
-                    ++button[counter];
-            }
-
-            buttons.push_back(std::move(button));
-
-            button_start = line.find('(', button_end + 1);
         }
+        int ptr = 0;
+        for (i += 1; i < str.length(); i++) {
+            if (str[i] >= '0' && str[i] <= '9') {
+                joltages[ptr] *= 10;
+                joltages[ptr] += str[i] - '0';
+            } else {
+                ptr++;
+            }
+        }
+
+        // std::cerr << "line=" << str << '\n';
+        // std::cerr << "num_bits=" << num_counters << '\n';
+
+        // for (const auto& button : buttons) {
+        //     std::cerr << "button:";
+        //     for (int value : button)
+        //         std::cerr << ' ' << value;
+        //     std::cerr << '\n';
+        // }
 
         // Create the integer programming solver.
         MPSolver solver(
@@ -165,7 +130,7 @@ int main() {
             // cerr << "Minimum presses: " << minimum_presses << '\n';
         } else {
             cerr << "No optimal solution for line: "
-                 << line << '\n';
+                 << str << '\n';
         }
     }
 
