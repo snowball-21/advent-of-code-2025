@@ -1,15 +1,13 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 
 using namespace std;
 
-int main()
-{
+int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(0);
     cout.tie(0);
 
-    vector<pair<int,int>> help = {{1,0},{-1,0},{1,1},{1,-1},{0,1},{0,-1},{-1,1},{-1,-1}};
-
+    vector<pair<int, int>> help = {{1, 0}, {-1, 0}, {1, 1}, {1, -1}, {0, 1}, {0, -1}, {-1, 1}, {-1, -1}};
 
     freopen("input.txt", "r", stdin);
 
@@ -17,54 +15,41 @@ int main()
 
     string newstr;
 
-    while(cin>>newstr) 
-    {
+    while (cin >> newstr) {
         newstr.push_back('.');
-        reverse(newstr.begin(),newstr.end());
+        reverse(newstr.begin(), newstr.end());
         newstr.push_back('.');
-        reverse(newstr.begin(),newstr.end());
+        reverse(newstr.begin(), newstr.end());
         graph.push_back(newstr);
     }
 
-    newstr=string(graph[0].length(),'.');
+    newstr = string(graph[0].length(), '.');
     graph.push_back(newstr);
-    reverse(graph.begin(),graph.end());
+    reverse(graph.begin(), graph.end());
     graph.push_back(newstr);
-    reverse(graph.begin(),graph.end());
+    reverse(graph.begin(), graph.end());
 
-    int n=graph.size();
-    int m=graph[0].length();
+    int n = graph.size();
+    int m = graph[0].length();
 
     // cout<<n<<' '<<m<<endl;
 
-    vector<vector<int>> arr(n,vector<int> (m,0));
-    
+    vector<vector<int>> arr(n, vector<int>(m, 0));
 
-    int ans=0;
+    int ans = 0;
 
     // for(auto x: graph) cout<<x<<endl;
 
-    
-    
-
-    for(int i=0;i<n;i++)
-    {
-        for(int j=0;j<m;j++)
-        {
-
-            if(graph[i][j]=='@') 
-            {
-                int temp=0;
-                for(auto [x,y]: help)
-                {
-                    temp+=(graph[i+x][j+y]=='@');
-                    
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            if (graph[i][j] == '@') {
+                int temp = 0;
+                for (auto [x, y] : help) {
+                    temp += (graph[i + x][j + y] == '@');
                 }
-                arr[i][j]=temp;
-                if(temp<4) ans++;
+                arr[i][j] = temp;
+                if (temp < 4) ans++;
             }
-
-            
         }
     }
 
@@ -106,8 +91,5 @@ int main()
 
     // for(auto x:graph) cout<<x<<endl;
 
-    cout<<ans<<endl;
-    
-
-
+    cout << ans << endl;
 }

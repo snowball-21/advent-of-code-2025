@@ -15,7 +15,6 @@ using namespace std;
 using operations_research::MPSolver;
 using operations_research::MPVariable;
 
-
 int main() {
     freopen("input.txt", "r", stdin);
 
@@ -138,3 +137,6 @@ int main() {
 
     return 0;
 }
+
+// I have no idea how any of this works.
+// This might be considered cheating as well.

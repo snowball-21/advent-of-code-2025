@@ -96,3 +96,7 @@ int32_t main() {
 
     std::cout << ans;
 }
+
+// I spent a long time thinking how can I do this without storing the numbers since I dont want some rootn  + cuberootn an so on complexity.
+// brought it down to log range_size just like I did in first part
+// inclusion exclusion for the win
